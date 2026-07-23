@@ -1,11 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-<<<<<<< HEAD
-import { supabase, TaskRow, WeekSummaryRow } from "@/lib/supabase";
-=======
 import { supabase, TaskRow, WeekSummaryRow, TimeLog, TimeLogRow } from "@/lib/supabase";
->>>>>>> 05c2699 (kawo 2.0@)
 
 // ============== TYPES ==============
 interface Task {
@@ -32,14 +28,11 @@ interface WeekSummary {
   acknowledged: boolean;
 }
 
-<<<<<<< HEAD
-=======
 interface ActiveSessions {
   Dagim: { wakeUpTime: string; clockInTime: string } | null;
   Yeabsira: { wakeUpTime: string; clockInTime: string } | null;
 }
 
->>>>>>> 05c2699 (kawo 2.0@)
 // ============== HELPERS ==============
 const DELETE_PASSWORD = "1234dy";
 
@@ -81,15 +74,12 @@ function getDaysDiff(dateStr: string): number {
   return Math.floor((now.getTime() - due.getTime()) / 86400000);
 }
 
-<<<<<<< HEAD
-=======
 function isToday(dateStr: string): boolean {
   const todayStr = new Date().toLocaleDateString();
   const date = new Date(dateStr);
   return date.toLocaleDateString() === todayStr;
 }
 
->>>>>>> 05c2699 (kawo 2.0@)
 function rowToTask(row: TaskRow): Task {
   return {
     id: row.id,
@@ -118,8 +108,6 @@ function rowToSummary(row: WeekSummaryRow): WeekSummary {
   };
 }
 
-<<<<<<< HEAD
-=======
 function rowToTimeLog(row: TimeLogRow): TimeLog {
   return {
     id: row.id,
@@ -188,19 +176,13 @@ async function getCurrentTime(): Promise<Date> {
   }
 }
 
->>>>>>> 05c2699 (kawo 2.0@)
 // ============== MAIN APP ==============
 export default function KawoApp() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [weekSummaries, setWeekSummaries] = useState<WeekSummary[]>([]);
-<<<<<<< HEAD
-  const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState<"dashboard" | "progress" | "history">("dashboard");
-=======
   const [timeLogs, setTimeLogs] = useState<TimeLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState<"dashboard" | "timecard" | "progress" | "history">("dashboard");
->>>>>>> 05c2699 (kawo 2.0@)
   const [showAddTask, setShowAddTask] = useState(false);
   const [showWeekReview, setShowWeekReview] = useState(false);
   const [selectedWeekHistory, setSelectedWeekHistory] = useState<string | null>(null);
@@ -218,11 +200,6 @@ export default function KawoApp() {
   const [newCategory, setNewCategory] = useState("Dev");
   const [newDueDate, setNewDueDate] = useState("");
 
-<<<<<<< HEAD
-  const currentWeekId = getWeekId();
-  const currentWeekDates = getWeekDates(currentWeekId);
-
-=======
   // CLOCK STATES
   const [activeSessions, setActiveSessions] = useState<ActiveSessions>({ Dagim: null, Yeabsira: null });
   const [activeTimeCardUser, setActiveTimeCardUser] = useState<"Dagim" | "Yeabsira">("Dagim");
@@ -272,26 +249,16 @@ export default function KawoApp() {
     }
   }, []);
 
->>>>>>> 05c2699 (kawo 2.0@)
   const fetchData = useCallback(async () => {
     setLoading(true);
     const [tasksRes, summariesRes] = await Promise.all([
       supabase.from("tasks").select("*").order("created_at", { ascending: false }),
       supabase.from("week_summaries").select("*").order("week_id", { ascending: false }),
-<<<<<<< HEAD
-=======
       fetchTimeLogs(),
->>>>>>> 05c2699 (kawo 2.0@)
     ]);
     if (tasksRes.data) setTasks(tasksRes.data.map(rowToTask));
     if (summariesRes.data) setWeekSummaries(summariesRes.data.map(rowToSummary));
     setLoading(false);
-<<<<<<< HEAD
-  }, []);
-
-  useEffect(() => {
-    fetchData();
-=======
   }, [fetchTimeLogs]);
 
   // Load Active Sessions & Tick Timer
@@ -327,7 +294,6 @@ export default function KawoApp() {
     fetchData();
 
     // Database changes
->>>>>>> 05c2699 (kawo 2.0@)
     const tasksChannel = supabase
       .channel("tasks-changes")
       .on("postgres_changes", { event: "*", schema: "public", table: "tasks" }, () => {
@@ -336,10 +302,7 @@ export default function KawoApp() {
         });
       })
       .subscribe();
-<<<<<<< HEAD
-=======
 
->>>>>>> 05c2699 (kawo 2.0@)
     const summariesChannel = supabase
       .channel("summaries-changes")
       .on("postgres_changes", { event: "*", schema: "public", table: "week_summaries" }, () => {
@@ -348,13 +311,6 @@ export default function KawoApp() {
         });
       })
       .subscribe();
-<<<<<<< HEAD
-    return () => {
-      supabase.removeChannel(tasksChannel);
-      supabase.removeChannel(summariesChannel);
-    };
-  }, [fetchData]);
-=======
 
     const timeLogsChannel = supabase
       .channel("time-logs-changes")
@@ -377,7 +333,6 @@ export default function KawoApp() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
->>>>>>> 05c2699 (kawo 2.0@)
 
   useEffect(() => {
     const pastWeekTasks = tasks.filter((t) => t.weekId !== currentWeekId && t.status !== "Done");
@@ -538,8 +493,6 @@ export default function KawoApp() {
     }
   };
 
-<<<<<<< HEAD
-=======
   // CLOCK IN ENGINE ACTIONS
   const resetWakeUpTime = (user: "Dagim" | "Yeabsira") => {
     // Clear both localStorage and React state so UI immediately shows the picker
@@ -743,22 +696,10 @@ export default function KawoApp() {
     return Math.min(100, Math.round((minutes / QUOTA_TARGET_MINUTES) * 100));
   };
 
->>>>>>> 05c2699 (kawo 2.0@)
   const dagimStats = getPersonStats("Dagim");
   const yeabsiraStats = getPersonStats("Yeabsira");
 
   const priorityColor = (p: string) => {
-<<<<<<< HEAD
-    if (p === "High") return "text-red-400 bg-red-400/10 border-red-400/30";
-    if (p === "Medium") return "text-yellow-400 bg-yellow-400/10 border-yellow-400/30";
-    return "text-green-400 bg-green-400/10 border-green-400/30";
-  };
-
-  const statusColor = (s: string) => {
-    if (s === "Done") return "text-emerald-400 bg-emerald-400/10";
-    if (s === "In Progress") return "text-blue-400 bg-blue-400/10";
-    return "text-zinc-400 bg-zinc-400/10";
-=======
     if (p === "High") return "text-[#ff3b30] bg-[#ff3b30]/10 border-[#ff3b30]/20";
     if (p === "Medium") return "text-[#ff9500] bg-[#ff9500]/10 border-[#ff9500]/20";
     return "text-[#34c759] bg-[#34c759]/10 border-[#34c759]/20";
@@ -768,7 +709,6 @@ export default function KawoApp() {
     if (s === "Done") return "text-[#34c759] bg-[#34c759]/10 border-[#34c759]/15";
     if (s === "In Progress") return "text-[#0071e3] bg-[#0071e3]/10 border-[#0071e3]/15";
     return "text-[#86868b] bg-zinc-100 border-zinc-200/50";
->>>>>>> 05c2699 (kawo 2.0@)
   };
 
   const getTimeUntilReset = () => {
@@ -801,16 +741,6 @@ export default function KawoApp() {
 
     return (
       <div
-<<<<<<< HEAD
-        className={`group relative p-3 sm:p-4 rounded-xl border transition-all ${
-          overdue
-            ? "border-red-500/30 bg-red-500/5"
-            : task.status === "Done"
-              ? "border-zinc-800/40 bg-zinc-900/20 opacity-50"
-              : task.status === "In Progress"
-                ? "border-blue-500/30 bg-blue-500/5"
-                : "border-zinc-800 bg-zinc-900/50"
-=======
         className={`group relative p-4 rounded-2xl border transition-all ${
           overdue
             ? "border-[#ff3b30]/30 bg-[#ff3b30]/5 shadow-xs"
@@ -819,17 +749,12 @@ export default function KawoApp() {
               : task.status === "In Progress"
                 ? "border-[#0071e3]/20 bg-[#0071e3]/5 shadow-xs"
                 : "border-zinc-200/80 bg-white shadow-xs hover:shadow-md hover:border-zinc-300"
->>>>>>> 05c2699 (kawo 2.0@)
         }`}
       >
         {/* Delete button */}
         <button
           onClick={() => openDeleteModal(task)}
-<<<<<<< HEAD
-          className="absolute top-2 right-2 w-7 h-7 sm:w-6 sm:h-6 rounded-md bg-zinc-800/80 text-zinc-600 hover:bg-red-500/20 hover:text-red-400 flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 transition-all"
-=======
           className="absolute top-3 right-3 w-6 h-6 rounded-lg bg-zinc-100 text-zinc-400 hover:bg-red-50 hover:text-[#ff3b30] flex items-center justify-center sm:opacity-0 sm:group-hover:opacity-100 transition-all border border-zinc-200/40"
->>>>>>> 05c2699 (kawo 2.0@)
           title="Delete task"
         >
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -837,31 +762,11 @@ export default function KawoApp() {
           </svg>
         </button>
 
-<<<<<<< HEAD
-        <div className="flex items-start gap-2 mb-3 pr-8 sm:pr-6">
-=======
         <div className="flex items-start gap-3 mb-3 pr-6">
->>>>>>> 05c2699 (kawo 2.0@)
           <button
             onClick={() => cycleStatus(task)}
             className={`w-5 h-5 mt-0.5 rounded-full border-2 flex items-center justify-center transition-all flex-shrink-0 ${
               task.status === "Done"
-<<<<<<< HEAD
-                ? "border-emerald-400 bg-emerald-400"
-                : task.status === "In Progress"
-                  ? "border-blue-400 bg-blue-400/20"
-                  : "border-zinc-600 hover:border-zinc-400"
-            }`}
-          >
-            {task.status === "Done" && (
-              <svg className="w-3 h-3 text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-              </svg>
-            )}
-            {task.status === "In Progress" && <div className="w-1.5 h-1.5 bg-blue-400 rounded-full" />}
-          </button>
-          <p className={`text-sm font-medium leading-snug ${task.status === "Done" ? "line-through text-zinc-600" : "text-white"}`}>
-=======
                 ? "border-[#34c759] bg-[#34c759]"
                 : task.status === "In Progress"
                   ? "border-[#0071e3] bg-[#0071e3]/25"
@@ -876,30 +781,15 @@ export default function KawoApp() {
             {task.status === "In Progress" && <div className="w-1.5 h-1.5 bg-[#0071e3] rounded-full" />}
           </button>
           <p className={`text-sm font-semibold leading-snug ${task.status === "Done" ? "line-through text-zinc-400" : "text-[#1d1d1f]"}`}>
->>>>>>> 05c2699 (kawo 2.0@)
             {task.description}
           </p>
         </div>
 
-<<<<<<< HEAD
-        <div className="flex gap-1 mb-3">
-=======
         <div className="flex gap-1.5 mb-3">
->>>>>>> 05c2699 (kawo 2.0@)
           {(["To Do", "In Progress", "Done"] as const).map((s) => (
             <button
               key={s}
               onClick={() => updateTaskStatus(task.id, s)}
-<<<<<<< HEAD
-              className={`px-2 py-1.5 sm:py-1 rounded-lg text-[10px] font-semibold transition-all ${
-                task.status === s
-                  ? s === "Done"
-                    ? "bg-emerald-400/20 text-emerald-400 ring-1 ring-emerald-400/30"
-                    : s === "In Progress"
-                      ? "bg-blue-400/20 text-blue-400 ring-1 ring-blue-400/30"
-                      : "bg-zinc-600/20 text-zinc-300 ring-1 ring-zinc-500/30"
-                  : "bg-zinc-800/50 text-zinc-600 hover:text-zinc-400 hover:bg-zinc-800 active:bg-zinc-700"
-=======
               className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all border ${
                 task.status === s
                   ? s === "Done"
@@ -908,7 +798,6 @@ export default function KawoApp() {
                       ? "bg-[#0071e3]/10 text-[#0071e3] border-[#0071e3]/20"
                       : "bg-zinc-100 text-zinc-800 border-zinc-200"
                   : "bg-transparent text-zinc-400 border-transparent hover:text-zinc-600 hover:bg-zinc-100"
->>>>>>> 05c2699 (kawo 2.0@)
               }`}
             >
               {s}
@@ -916,19 +805,11 @@ export default function KawoApp() {
           ))}
         </div>
 
-<<<<<<< HEAD
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${priorityColor(task.priority)}`}>{task.priority}</span>
-          <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-800 text-zinc-500">{task.category}</span>
-          {overdue && <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-500/20 text-red-400">{overdueDays}d overdue</span>}
-          <span className="text-[10px] text-zinc-700 ml-auto">by {task.assignedBy}</span>
-=======
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-zinc-100">
           <span className={`px-2 py-0.5 rounded-md text-[9px] font-bold border ${priorityColor(task.priority)}`}>{task.priority}</span>
           <span className="px-2 py-0.5 rounded-md text-[9px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200/40">{task.category}</span>
           {overdue && <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-[#ff3b30]/10 text-[#ff3b30]">overdue {overdueDays}d</span>}
           <span className="text-[9px] font-semibold text-zinc-400 ml-auto">By {task.assignedBy}</span>
->>>>>>> 05c2699 (kawo 2.0@)
         </div>
       </div>
     );
@@ -936,20 +817,6 @@ export default function KawoApp() {
 
   // Task column component
   const TaskColumn = ({ person, tasks: personTasks, stats }: { person: "Dagim" | "Yeabsira"; tasks: Task[]; stats: ReturnType<typeof getPersonStats> }) => (
-<<<<<<< HEAD
-    <div>
-      <div className="flex items-center gap-2 mb-3 sm:mb-4">
-        <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-black ${person === "Dagim" ? "bg-violet-500/20 text-violet-400" : "bg-orange-500/20 text-orange-400"}`}>
-          {person[0]}
-        </div>
-        <h3 className="text-base sm:text-lg font-bold text-white">{person}</h3>
-        <span className="text-xs text-zinc-600 ml-auto">{stats.done}/{stats.total} done</span>
-      </div>
-      <div className="space-y-2">
-        {personTasks.length === 0 ? (
-          <div className="text-center py-10 sm:py-12 border border-dashed border-zinc-800 rounded-xl">
-            <p className="text-zinc-700 text-sm">No tasks assigned</p>
-=======
     <div className="bg-white/50 border border-zinc-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
       <div className="flex items-center gap-2.5 mb-4 border-b border-zinc-100 pb-3">
         <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black ${person === "Dagim" ? "bg-indigo-50 text-indigo-600 border border-indigo-150" : "bg-orange-50 text-orange-600 border border-orange-150"}`}>
@@ -962,7 +829,6 @@ export default function KawoApp() {
         {personTasks.length === 0 ? (
           <div className="text-center py-12 border border-dashed border-zinc-200 rounded-2xl bg-white/30">
             <p className="text-zinc-400 text-sm">No tasks assigned</p>
->>>>>>> 05c2699 (kawo 2.0@)
           </div>
         ) : (
           personTasks.map((task) => <TaskCard key={task.id} task={task} />)
@@ -974,48 +840,17 @@ export default function KawoApp() {
   // ============== LOADING ==============
   if (loading) {
     return (
-<<<<<<< HEAD
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center mx-auto mb-4 animate-pulse">
-            <span className="text-black font-black text-xl">K</span>
-          </div>
-          <p className="text-zinc-500 text-sm">Loading KAWO...</p>
-=======
       <div className="min-h-screen bg-[#f5f5f7] flex items-center justify-center">
         <div className="text-center">
           <div className="w-14 h-14 bg-white border border-zinc-200 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm animate-pulse">
             <span className="text-black font-black text-2xl">K</span>
           </div>
           <p className="text-zinc-400 text-xs font-bold tracking-wider">LOADING KAWO...</p>
->>>>>>> 05c2699 (kawo 2.0@)
         </div>
       </div>
     );
   }
 
-<<<<<<< HEAD
-  return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 pb-20 md:pb-0">
-      {/* ============ DELETE MODAL ============ */}
-      {deleteTarget && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-t-2xl sm:rounded-2xl p-6 w-full sm:max-w-sm">
-            <div className="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4 sm:hidden" />
-            <div className="text-center mb-5">
-              <div className="w-14 h-14 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-3">
-                <svg className="w-7 h-7 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              </div>
-              <h3 className="text-lg font-bold text-white mb-1">Delete Task</h3>
-              <p className="text-sm text-zinc-400 mb-1">Are you sure?</p>
-              <p className="text-sm text-white font-medium bg-zinc-800 rounded-lg px-3 py-2 mt-2">&ldquo;{deleteTarget.description}&rdquo;</p>
-              <p className="text-xs text-zinc-600 mt-2">→ {deleteTarget.assignedTo} • {deleteTarget.priority}</p>
-            </div>
-            <div className="mb-4">
-              <label className="block text-sm text-zinc-400 mb-1.5">Enter password to confirm</label>
-=======
   // Active Timer Calculations
   const activeSessionForActiveUser = activeSessions[activeTimeCardUser];
   let elapsedSeconds = 0;
@@ -1052,30 +887,11 @@ export default function KawoApp() {
               <p className="text-sm font-semibold text-zinc-700 bg-zinc-50 rounded-xl px-3 py-2 border border-zinc-150">&ldquo;{deleteTarget.description}&rdquo;</p>
             </div>
             <div className="mb-4">
->>>>>>> 05c2699 (kawo 2.0@)
               <input
                 type="password"
                 value={deletePassword}
                 onChange={(e) => { setDeletePassword(e.target.value); setDeleteError(false); }}
                 onKeyDown={(e) => { if (e.key === "Enter") confirmDelete(); }}
-<<<<<<< HEAD
-                placeholder="••••••"
-                className={`w-full bg-zinc-800 border rounded-xl px-4 py-3 text-white placeholder-zinc-600 focus:outline-none transition-colors text-base ${deleteError ? "border-red-500" : "border-zinc-700 focus:border-zinc-500"}`}
-                autoFocus
-              />
-              {deleteError && (
-                <p className="text-red-400 text-xs mt-1.5 flex items-center gap-1">
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01" />
-                  </svg>
-                  Wrong password
-                </p>
-              )}
-            </div>
-            <div className="flex gap-3">
-              <button onClick={closeDeleteModal} className="flex-1 py-3 sm:py-2.5 bg-zinc-800 text-zinc-300 rounded-xl text-sm font-medium hover:bg-zinc-700 active:bg-zinc-600 transition-colors">Cancel</button>
-              <button onClick={confirmDelete} disabled={!deletePassword || deleting} className="flex-1 py-3 sm:py-2.5 bg-red-500/20 text-red-400 rounded-xl text-sm font-bold hover:bg-red-500/30 active:bg-red-500/40 transition-colors border border-red-500/20 disabled:opacity-30">
-=======
                 placeholder="Enter password"
                 className={`w-full bg-zinc-50 border rounded-xl px-4 py-2.5 text-[#1d1d1f] placeholder-zinc-400 focus:bg-white focus:outline-none transition-all text-sm ${deleteError ? "border-[#ff3b30]" : "border-zinc-250 focus:border-zinc-400"}`}
                 autoFocus
@@ -1092,7 +908,6 @@ export default function KawoApp() {
             <div className="flex gap-2.5">
               <button onClick={closeDeleteModal} className="flex-1 py-2.5 bg-zinc-100 text-zinc-700 rounded-xl text-xs font-semibold hover:bg-zinc-200 transition-colors border border-zinc-200/40">Cancel</button>
               <button onClick={confirmDelete} disabled={!deletePassword || deleting} className="flex-1 py-2.5 bg-[#ff3b30] text-white rounded-xl text-xs font-bold hover:bg-[#ff453a] transition-colors disabled:opacity-30">
->>>>>>> 05c2699 (kawo 2.0@)
                 {deleting ? "Deleting..." : "Delete"}
               </button>
             </div>
@@ -1100,21 +915,6 @@ export default function KawoApp() {
         </div>
       )}
 
-<<<<<<< HEAD
-      {/* ============ WEEK REVIEW MODAL ============ */}
-      {showWeekReview && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-t-2xl sm:rounded-2xl p-6 sm:p-8 w-full sm:max-w-lg max-h-[85vh] overflow-y-auto">
-            <div className="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4 sm:hidden" />
-            <div className="text-center mb-6">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                <svg className="w-7 h-7 sm:w-8 sm:h-8 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                </svg>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">Weekly Review</h2>
-              <p className="text-sm text-zinc-400">Acknowledge unfinished tasks.</p>
-=======
       {/* ============ TIME LOG DELETE PASSWORD MODAL ============ */}
       {deleteLogTarget && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
@@ -1170,25 +970,12 @@ export default function KawoApp() {
               </div>
               <h2 className="text-xl font-bold text-[#1d1d1f] mb-1">Weekly Review</h2>
               <p className="text-xs text-zinc-500">Acknowledge incomplete tasks from past weeks.</p>
->>>>>>> 05c2699 (kawo 2.0@)
             </div>
             {(() => {
               const pastWeekIds = [...new Set(tasks.filter((t) => t.weekId !== currentWeekId && t.status !== "Done").map((t) => t.weekId))].filter((wid) => !weekSummaries.find((s) => s.weekId === wid && s.acknowledged));
               return pastWeekIds.map((weekId) => {
                 const undone = tasks.filter((t) => t.weekId === weekId && t.status !== "Done");
                 return (
-<<<<<<< HEAD
-                  <div key={weekId} className="bg-zinc-800/50 rounded-xl p-4 mb-4">
-                    <p className="text-sm text-zinc-500 mb-2">{weekId}</p>
-                    <p className="text-white font-medium mb-1">{undone.length} task{undone.length !== 1 ? "s" : ""} incomplete</p>
-                    <div className="space-y-1 mb-3">
-                      {undone.slice(0, 5).map((t) => (
-                        <p key={t.id} className="text-sm text-zinc-400">• {t.description} <span className="text-zinc-600">→ {t.assignedTo}</span></p>
-                      ))}
-                    </div>
-                    <button onClick={() => acknowledgeWeek(weekId)} className="w-full py-3 sm:py-2 bg-red-500/20 text-red-400 rounded-lg text-sm font-medium hover:bg-red-500/30 active:bg-red-500/40 transition-colors border border-red-500/20">
-                      I acknowledge this
-=======
                   <div key={weekId} className="bg-zinc-50 border border-zinc-150 rounded-2xl p-4 mb-4">
                     <p className="text-xs font-bold text-zinc-400 mb-1.5">{weekId}</p>
                     <p className="text-[#1d1d1f] text-sm font-semibold mb-2">{undone.length} task{undone.length !== 1 ? "s" : ""} incomplete</p>
@@ -1199,7 +986,6 @@ export default function KawoApp() {
                     </div>
                     <button onClick={() => acknowledgeWeek(weekId)} className="w-full py-2.5 bg-amber-50 text-[#ff9500] border border-[#ff9500]/20 rounded-xl text-xs font-bold hover:bg-amber-100 transition-colors">
                       Acknowledge & Save
->>>>>>> 05c2699 (kawo 2.0@)
                     </button>
                   </div>
                 );
@@ -1211,16 +997,6 @@ export default function KawoApp() {
 
       {/* ============ ADD TASK MODAL ============ */}
       {showAddTask && (
-<<<<<<< HEAD
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-t-2xl sm:rounded-2xl p-6 sm:p-8 w-full sm:max-w-lg max-h-[90vh] overflow-y-auto">
-            <div className="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4 sm:hidden" />
-            <div className="flex items-center justify-between mb-5 sm:mb-6">
-              <h2 className="text-lg sm:text-xl font-bold text-white">New Task</h2>
-              <button onClick={() => setShowAddTask(false)} className="text-zinc-500 hover:text-white transition-colors p-1">
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-=======
         <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
           <div className="bg-white/95 backdrop-blur-md border border-zinc-200 rounded-3xl p-6 w-full max-w-md shadow-2xl animate-in fade-in duration-200">
             <div className="flex items-center justify-between mb-5 pb-2 border-b border-zinc-100">
@@ -1228,31 +1004,16 @@ export default function KawoApp() {
               <button onClick={() => setShowAddTask(false)} className="text-zinc-400 hover:text-zinc-600 transition-colors p-1">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
->>>>>>> 05c2699 (kawo 2.0@)
                 </svg>
               </button>
             </div>
             <div className="space-y-4">
               <div>
-<<<<<<< HEAD
-                <label className="block text-sm text-zinc-400 mb-1.5">Description</label>
-=======
                 <label className="block text-xs font-semibold text-zinc-500 mb-1.5">Description</label>
->>>>>>> 05c2699 (kawo 2.0@)
                 <textarea
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   placeholder="What needs to be done?"
-<<<<<<< HEAD
-                  className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-3 text-white text-base placeholder-zinc-600 focus:outline-none focus:border-zinc-500 resize-none"
-                  rows={3}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                <div>
-                  <label className="block text-sm text-zinc-400 mb-1.5">By</label>
-                  <select value={newAssignBy} onChange={(e) => setNewAssignBy(e.target.value as "Dagim" | "Yeabsira")} className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-3 sm:px-4 py-3 text-white text-base focus:outline-none focus:border-zinc-500">
-=======
                   className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2.5 text-sm text-[#1d1d1f] placeholder-zinc-400 focus:bg-white focus:outline-none focus:border-zinc-400 resize-none transition-all"
                   rows={2}
                 />
@@ -1261,48 +1022,30 @@ export default function KawoApp() {
                 <div>
                   <label className="block text-xs font-semibold text-zinc-500 mb-1.5">Assigner</label>
                   <select value={newAssignBy} onChange={(e) => setNewAssignBy(e.target.value as "Dagim" | "Yeabsira")} className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2.5 text-xs text-[#1d1d1f] focus:bg-white focus:outline-none focus:border-zinc-400 transition-all">
->>>>>>> 05c2699 (kawo 2.0@)
                     <option value="Dagim">Dagim</option>
                     <option value="Yeabsira">Yeabsira</option>
                   </select>
                 </div>
                 <div>
-<<<<<<< HEAD
-                  <label className="block text-sm text-zinc-400 mb-1.5">To</label>
-                  <select value={newAssignTo} onChange={(e) => setNewAssignTo(e.target.value as "Dagim" | "Yeabsira")} className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-3 sm:px-4 py-3 text-white text-base focus:outline-none focus:border-zinc-500">
-=======
                   <label className="block text-xs font-semibold text-zinc-500 mb-1.5">Assignee</label>
                   <select value={newAssignTo} onChange={(e) => setNewAssignTo(e.target.value as "Dagim" | "Yeabsira")} className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2.5 text-xs text-[#1d1d1f] focus:bg-white focus:outline-none focus:border-zinc-400 transition-all">
->>>>>>> 05c2699 (kawo 2.0@)
                     <option value="Dagim">Dagim</option>
                     <option value="Yeabsira">Yeabsira</option>
                   </select>
                 </div>
               </div>
-<<<<<<< HEAD
-              <div className="grid grid-cols-3 gap-3 sm:gap-4">
-                <div>
-                  <label className="block text-sm text-zinc-400 mb-1.5">Priority</label>
-                  <select value={newPriority} onChange={(e) => setNewPriority(e.target.value as "High" | "Medium" | "Low")} className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-2 sm:px-4 py-3 text-white text-sm sm:text-base focus:outline-none focus:border-zinc-500">
-=======
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="block text-xs font-semibold text-zinc-500 mb-1.5">Priority</label>
                   <select value={newPriority} onChange={(e) => setNewPriority(e.target.value as "High" | "Medium" | "Low")} className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-2 py-2.5 text-xs text-[#1d1d1f] focus:bg-white focus:outline-none focus:border-zinc-400 transition-all">
->>>>>>> 05c2699 (kawo 2.0@)
                     <option value="High">High</option>
                     <option value="Medium">Medium</option>
                     <option value="Low">Low</option>
                   </select>
                 </div>
                 <div>
-<<<<<<< HEAD
-                  <label className="block text-sm text-zinc-400 mb-1.5">Category</label>
-                  <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-2 sm:px-4 py-3 text-white text-sm sm:text-base focus:outline-none focus:border-zinc-500">
-=======
                   <label className="block text-xs font-semibold text-zinc-500 mb-1.5">Category</label>
                   <select value={newCategory} onChange={(e) => setNewCategory(e.target.value)} className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-2 py-2.5 text-xs text-[#1d1d1f] focus:bg-white focus:outline-none focus:border-zinc-400 transition-all">
->>>>>>> 05c2699 (kawo 2.0@)
                     <option value="Dev">Dev</option>
                     <option value="Design">Design</option>
                     <option value="Personal">Personal</option>
@@ -1312,14 +1055,6 @@ export default function KawoApp() {
                   </select>
                 </div>
                 <div>
-<<<<<<< HEAD
-                  <label className="block text-sm text-zinc-400 mb-1.5">Due</label>
-                  <input type="date" value={newDueDate} onChange={(e) => setNewDueDate(e.target.value)} className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-2 sm:px-4 py-3 text-white text-sm sm:text-base focus:outline-none focus:border-zinc-500" />
-                </div>
-              </div>
-              <button onClick={addTask} disabled={!newDesc.trim()} className="w-full py-3.5 bg-white text-black font-bold rounded-xl hover:bg-zinc-200 active:bg-zinc-300 transition-colors disabled:opacity-30 disabled:cursor-not-allowed mt-2">
-                Assign Task
-=======
                   <label className="block text-xs font-semibold text-zinc-500 mb-1.5">Due Date</label>
                   <input type="date" value={newDueDate} onChange={(e) => setNewDueDate(e.target.value)} className="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-2 py-2 text-xs text-[#1d1d1f] focus:bg-white focus:outline-none focus:border-zinc-400 transition-all" />
                 </div>
@@ -1487,7 +1222,6 @@ export default function KawoApp() {
                 className="w-full py-3 bg-[#0071e3] text-white font-bold rounded-xl hover:bg-[#0077ed] active:scale-[0.98] transition-all disabled:opacity-30 disabled:pointer-events-none mt-2 text-sm shadow-xs"
               >
                 Submit Clock Out & Report
->>>>>>> 05c2699 (kawo 2.0@)
               </button>
             </div>
           </div>
@@ -1495,48 +1229,6 @@ export default function KawoApp() {
       )}
 
       {/* ============ HEADER ============ */}
-<<<<<<< HEAD
-      <header className="border-b border-zinc-800/50 sticky top-0 bg-zinc-950/90 backdrop-blur-md z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white rounded-lg sm:rounded-xl flex items-center justify-center">
-                <span className="text-black font-black text-sm sm:text-lg">K</span>
-              </div>
-              <div>
-                <h1 className="text-base sm:text-xl font-black tracking-tight text-white">KAWO</h1>
-                <p className="text-[10px] sm:text-xs text-zinc-600 hidden sm:block">Are you doing what you said?</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="hidden lg:flex items-center gap-2 mr-2 px-3 py-1.5 bg-zinc-900 rounded-lg border border-zinc-800">
-                <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
-                <span className="text-xs text-zinc-400">{currentWeekId} • {formatDate(currentWeekDates.start)} - {formatDate(currentWeekDates.end)}</span>
-                <span className="text-xs text-zinc-600">• {getTimeUntilReset()}</span>
-              </div>
-              {/* Mobile week info */}
-              <div className="flex lg:hidden items-center gap-1.5 mr-1 px-2 py-1 bg-zinc-900 rounded-lg border border-zinc-800">
-                <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-                <span className="text-[10px] text-zinc-400">{getTimeUntilReset()}</span>
-              </div>
-              <button onClick={() => setShowAddTask(true)} className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-white text-black font-bold rounded-lg sm:rounded-xl hover:bg-zinc-200 active:bg-zinc-300 transition-colors text-xs sm:text-sm">
-                <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-                </svg>
-                <span className="hidden sm:inline">Add Task</span>
-                <span className="sm:hidden">Add</span>
-              </button>
-            </div>
-          </div>
-          {/* Desktop nav */}
-          <nav className="hidden md:flex gap-1 mt-3 sm:mt-4">
-            {([
-              { id: "dashboard" as const, label: "Dashboard", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
-              { id: "progress" as const, label: "Progress", icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" },
-              { id: "history" as const, label: "History", icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
-            ] as const).map((nav) => (
-              <button key={nav.id} onClick={() => setCurrentPage(nav.id)} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${currentPage === nav.id ? "bg-zinc-800 text-white" : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-900"}`}>
-=======
       <header className="border-b border-zinc-250/30 sticky top-0 bg-[#f5f5f7]/85 backdrop-blur-md z-45">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
           <div className="flex items-center justify-between">
@@ -1579,7 +1271,6 @@ export default function KawoApp() {
               { id: "history" as const, label: "Week Archives", icon: "M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" },
             ] as const).map((nav) => (
               <button key={nav.id} onClick={() => setCurrentPage(nav.id)} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all border ${currentPage === nav.id ? "bg-[#1d1d1f] text-white border-[#1d1d1f]" : "text-zinc-500 bg-transparent border-transparent hover:bg-zinc-200/50 hover:text-zinc-800"}`}>
->>>>>>> 05c2699 (kawo 2.0@)
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={nav.icon} />
                 </svg>
@@ -1591,40 +1282,16 @@ export default function KawoApp() {
       </header>
 
       {/* ============ CONTENT ============ */}
-<<<<<<< HEAD
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
-        {/* ============ DASHBOARD ============ */}
-        {currentPage === "dashboard" && (
-          <div className="space-y-4 sm:space-y-6">
-            {/* Stat cards */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-=======
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex-1 w-full">
         {/* ============ DASHBOARD ============ */}
         {currentPage === "dashboard" && (
           <div className="space-y-5">
             {/* Stat Summary Cards */}
             <div className="grid grid-cols-2 gap-4">
->>>>>>> 05c2699 (kawo 2.0@)
               {(["Dagim", "Yeabsira"] as const).map((person) => {
                 const stats = getPersonStats(person);
                 const otherStats = getPersonStats(person === "Dagim" ? "Yeabsira" : "Dagim");
                 const isLeading = stats.percentage > otherStats.percentage && stats.total > 0;
-<<<<<<< HEAD
-                return (
-                  <div key={person} className={`relative overflow-hidden rounded-xl sm:rounded-2xl border p-3 sm:p-5 ${isLeading ? "border-emerald-500/30 bg-emerald-500/5" : "border-zinc-800 bg-zinc-900/50"}`}>
-                    {isLeading && <div className="absolute top-2 right-2 sm:top-3 sm:right-3 px-1.5 sm:px-2 py-0.5 bg-emerald-400/10 rounded"><span className="text-[10px] sm:text-xs font-bold text-emerald-400">LEADING</span></div>}
-                    <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
-                      <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-sm sm:text-base font-black ${person === "Dagim" ? "bg-violet-500/20 text-violet-400" : "bg-orange-500/20 text-orange-400"}`}>{person[0]}</div>
-                      <div>
-                        <h3 className="text-sm sm:text-base font-bold text-white">{person}</h3>
-                        <p className="text-[10px] sm:text-xs text-zinc-500">{stats.done}/{stats.total} • {stats.inProgress} active</p>
-                      </div>
-                    </div>
-                    <p className="text-2xl sm:text-3xl font-black text-white mb-2">{stats.percentage}%</p>
-                    <div className="h-1 sm:h-1.5 bg-zinc-800 rounded-full overflow-hidden">
-                      <div className={`h-full rounded-full transition-all duration-500 ${stats.percentage >= 80 ? "bg-emerald-400" : stats.percentage >= 50 ? "bg-yellow-400" : stats.percentage > 0 ? "bg-red-400" : "bg-zinc-700"}`} style={{ width: `${stats.percentage}%` }} />
-=======
                 
                 // Active session details
                 const isClockedIn = !!activeSessions[person];
@@ -1661,7 +1328,6 @@ export default function KawoApp() {
 
                     <div className="h-2 bg-zinc-100 rounded-full overflow-hidden border border-zinc-200/50">
                       <div className={`h-full rounded-full transition-all duration-750 ${stats.percentage >= 80 ? "bg-[#34c759]" : stats.percentage >= 50 ? "bg-[#ff9500]" : stats.percentage > 0 ? "bg-[#ff3b30]" : "bg-zinc-300"}`} style={{ width: `${stats.percentage}%` }} />
->>>>>>> 05c2699 (kawo 2.0@)
                     </div>
                   </div>
                 );
@@ -1669,23 +1335,6 @@ export default function KawoApp() {
             </div>
 
             {/* Workload */}
-<<<<<<< HEAD
-            <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-3 sm:p-4">
-              <h3 className="text-[10px] sm:text-xs font-medium text-zinc-500 mb-2 uppercase tracking-wider">Workload</h3>
-              <div className="flex items-center gap-2 sm:gap-3">
-                <span className="text-[10px] sm:text-xs font-semibold text-violet-400 w-10 sm:w-16">D ({workloadBalance.dagimCount})</span>
-                <div className="flex-1 h-2.5 sm:h-3 bg-zinc-800 rounded-full overflow-hidden flex">
-                  <div className="bg-violet-500/50 h-full transition-all duration-500" style={{ width: `${workloadBalance.dagim}%` }} />
-                  <div className="bg-orange-500/50 h-full transition-all duration-500" style={{ width: `${workloadBalance.yeabsira}%` }} />
-                </div>
-                <span className="text-[10px] sm:text-xs font-semibold text-orange-400 w-10 sm:w-24 text-right">Y ({workloadBalance.yeabsiraCount})</span>
-              </div>
-            </div>
-
-            {/* Mobile: Tab switcher for tasks */}
-            <div className="md:hidden">
-              <div className="flex bg-zinc-900 rounded-xl p-1 border border-zinc-800 mb-4">
-=======
             <div className="bg-white border border-zinc-200/80 rounded-2xl p-4 shadow-2xs">
               <div className="flex justify-between items-center mb-2.5">
                 <h3 className="text-xs font-bold text-[#86868b] uppercase tracking-wider">Weekly Workload Distribution</h3>
@@ -1704,22 +1353,10 @@ export default function KawoApp() {
             {/* Mobile Tabs Switcher */}
             <div className="md:hidden">
               <div className="flex bg-zinc-200/60 rounded-xl p-1 border border-zinc-250/20 mb-4">
->>>>>>> 05c2699 (kawo 2.0@)
                 {(["Dagim", "Yeabsira"] as const).map((person) => (
                   <button
                     key={person}
                     onClick={() => setMobileTab(person)}
-<<<<<<< HEAD
-                    className={`flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                      mobileTab === person ? "bg-zinc-700 text-white" : "text-zinc-500"
-                    }`}
-                  >
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${person === "Dagim" ? "bg-violet-500/20 text-violet-400" : "bg-orange-500/20 text-orange-400"}`}>{person[0]}</div>
-                    {person}
-                    <span className="text-[10px] text-zinc-600">
-                      {getPersonStats(person).done}/{getPersonStats(person).total}
-                    </span>
-=======
                     className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
                       mobileTab === person ? "bg-white text-[#1d1d1f] shadow-xs" : "text-zinc-500"
                     }`}
@@ -1727,7 +1364,6 @@ export default function KawoApp() {
                     <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${person === "Dagim" ? "bg-indigo-50 text-indigo-600" : "bg-orange-50 text-orange-600"}`}>{person[0]}</div>
                     {person}
                     <span className="text-[9px] text-zinc-400 font-semibold">({getPersonStats(person).done}/{getPersonStats(person).total})</span>
->>>>>>> 05c2699 (kawo 2.0@)
                   </button>
                 ))}
               </div>
@@ -1738,26 +1374,14 @@ export default function KawoApp() {
               />
             </div>
 
-<<<<<<< HEAD
-            {/* Desktop: Side by side */}
-            <div className="hidden md:grid md:grid-cols-2 gap-6">
-=======
             {/* Desktop Side-by-Side */}
             <div className="hidden md:grid md:grid-cols-2 gap-5">
->>>>>>> 05c2699 (kawo 2.0@)
               <TaskColumn person="Dagim" tasks={dagimTasks} stats={dagimStats} />
               <TaskColumn person="Yeabsira" tasks={yeabsiraTasks} stats={yeabsiraStats} />
             </div>
           </div>
         )}
 
-<<<<<<< HEAD
-        {/* ============ PROGRESS ============ */}
-        {currentPage === "progress" && (
-          <div className="space-y-6 sm:space-y-8">
-            <h2 className="text-xl sm:text-2xl font-black text-white">Weekly Progress</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-=======
         {/* ============ TIME CARD (CLOCK & QUOTAS) ============ */}
         {currentPage === "timecard" && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -2042,41 +1666,10 @@ export default function KawoApp() {
             <h2 className="text-xl font-black text-[#1d1d1f]">Task & Clock Analytics</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
->>>>>>> 05c2699 (kawo 2.0@)
               {(["Dagim", "Yeabsira"] as const).map((person) => {
                 const stats = getPersonStats(person);
                 const allTime = getAllTimeStats(person);
                 const personTasks = currentWeekTasks.filter((t) => t.assignedTo === person);
-<<<<<<< HEAD
-                return (
-                  <div key={person} className="bg-zinc-900/50 border border-zinc-800 rounded-xl sm:rounded-2xl p-4 sm:p-6">
-                    <div className="flex items-center gap-3 mb-4 sm:mb-6">
-                      <div className={`w-11 h-11 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-lg sm:text-xl font-black ${person === "Dagim" ? "bg-violet-500/20 text-violet-400" : "bg-orange-500/20 text-orange-400"}`}>{person[0]}</div>
-                      <div>
-                        <h3 className="text-lg sm:text-xl font-bold text-white">{person}</h3>
-                        <p className="text-xs sm:text-sm text-zinc-500">All-time: {allTime.percentage}%</p>
-                      </div>
-                    </div>
-                    <div className="text-center mb-4 sm:mb-6">
-                      <div className="relative w-28 h-28 sm:w-32 sm:h-32 mx-auto">
-                        <svg className="w-28 h-28 sm:w-32 sm:h-32 -rotate-90" viewBox="0 0 120 120">
-                          <circle cx="60" cy="60" r="52" fill="none" stroke="#27272a" strokeWidth="8" />
-                          <circle cx="60" cy="60" r="52" fill="none" stroke={stats.percentage >= 80 ? "#34d399" : stats.percentage >= 50 ? "#fbbf24" : "#f87171"} strokeWidth="8" strokeDasharray={`${stats.percentage * 3.27} 327`} strokeLinecap="round" className="transition-all duration-1000" />
-                        </svg>
-                        <div className="absolute inset-0 flex items-center justify-center"><span className="text-2xl sm:text-3xl font-black text-white">{stats.percentage}%</span></div>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
-                      <div className="bg-zinc-800/50 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center"><p className="text-lg sm:text-2xl font-bold text-white">{stats.total}</p><p className="text-[10px] sm:text-xs text-zinc-500">Total</p></div>
-                      <div className="bg-zinc-800/50 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center"><p className="text-lg sm:text-2xl font-bold text-emerald-400">{stats.done}</p><p className="text-[10px] sm:text-xs text-zinc-500">Done</p></div>
-                      <div className="bg-zinc-800/50 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center"><p className="text-lg sm:text-2xl font-bold text-blue-400">{stats.inProgress}</p><p className="text-[10px] sm:text-xs text-zinc-500">Active</p></div>
-                    </div>
-                    <div className="space-y-1.5">
-                      {personTasks.map((t) => (
-                        <div key={t.id} className="flex items-center justify-between py-1.5">
-                          <span className={`text-xs sm:text-sm truncate mr-2 ${t.status === "Done" ? "text-zinc-600 line-through" : "text-zinc-300"}`}>{t.description}</span>
-                          <span className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded flex-shrink-0 ${statusColor(t.status)}`}>{t.status}</span>
-=======
                 const quotaTotalToday = getDailyQuotaMinutes(person);
 
                 return (
@@ -2125,7 +1718,6 @@ export default function KawoApp() {
                         <div key={t.id} className="flex items-center justify-between py-1.5 border-b border-zinc-50">
                           <span className={`text-xs truncate mr-2 font-medium ${t.status === "Done" ? "text-zinc-400 line-through" : "text-zinc-700"}`}>{t.description}</span>
                           <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${statusColor(t.status)}`}>{t.status}</span>
->>>>>>> 05c2699 (kawo 2.0@)
                         </div>
                       ))}
                     </div>
@@ -2134,18 +1726,6 @@ export default function KawoApp() {
               })}
             </div>
 
-<<<<<<< HEAD
-            <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl sm:rounded-2xl p-4 sm:p-6">
-              <h3 className="text-base sm:text-lg font-bold text-white mb-3 sm:mb-4">Assigns vs Delivers</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                <div className="bg-zinc-800/30 rounded-xl p-3 sm:p-4">
-                  <p className="text-xs sm:text-sm text-zinc-400 mb-1 sm:mb-2">Dagim → Yeabsira</p>
-                  <p className="text-xl sm:text-2xl font-bold text-white">{assignVsDeliver.dagimGaveCompleted}/{assignVsDeliver.dagimGave} <span className="text-xs sm:text-sm text-zinc-500">done</span></p>
-                </div>
-                <div className="bg-zinc-800/30 rounded-xl p-3 sm:p-4">
-                  <p className="text-xs sm:text-sm text-zinc-400 mb-1 sm:mb-2">Yeabsira → Dagim</p>
-                  <p className="text-xl sm:text-2xl font-bold text-white">{assignVsDeliver.yeabsiraGaveCompleted}/{assignVsDeliver.yeabsiraGave} <span className="text-xs sm:text-sm text-zinc-500">done</span></p>
-=======
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {/* Assigns vs Delivers */}
               <div className="bg-white border border-zinc-200/80 rounded-3xl p-5 shadow-xs">
@@ -2180,88 +1760,10 @@ export default function KawoApp() {
                       </div>
                     );
                   })}
->>>>>>> 05c2699 (kawo 2.0@)
                 </div>
               </div>
             </div>
 
-<<<<<<< HEAD
-            <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl sm:rounded-2xl p-4 sm:p-6">
-              <h3 className="text-base sm:text-lg font-bold text-white mb-3 sm:mb-4">All-Time</h3>
-              <div className="space-y-3 sm:space-y-4">
-                {(["Dagim", "Yeabsira"] as const).map((person) => {
-                  const at = getAllTimeStats(person);
-                  return (
-                    <div key={person}>
-                      <div className="flex justify-between mb-1 sm:mb-1.5">
-                        <span className="text-xs sm:text-sm font-medium text-zinc-300">{person}</span>
-                        <span className="text-xs sm:text-sm text-zinc-500">{at.done}/{at.total} • {at.percentage}%</span>
-                      </div>
-                      <div className="h-2.5 sm:h-3 bg-zinc-800 rounded-full overflow-hidden">
-                        <div className={`h-full rounded-full transition-all duration-1000 ${at.percentage >= 80 ? "bg-emerald-400" : at.percentage >= 50 ? "bg-yellow-400" : "bg-red-400"}`} style={{ width: `${at.percentage}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ============ HISTORY ============ */}
-        {currentPage === "history" && (
-          <div className="space-y-4 sm:space-y-6">
-            <h2 className="text-xl sm:text-2xl font-black text-white">History</h2>
-            {weekHistory.length === 0 ? (
-              <div className="text-center py-16"><p className="text-zinc-600">No history yet</p></div>
-            ) : (
-              <div className="space-y-2 sm:space-y-3">
-                {weekHistory.map((week) => (
-                  <div key={week.weekId}>
-                    <button onClick={() => setSelectedWeekHistory(selectedWeekHistory === week.weekId ? null : week.weekId)} className={`w-full text-left p-3 sm:p-5 rounded-xl border transition-all ${week.weekId === currentWeekId ? "border-zinc-600 bg-zinc-800/50" : "border-zinc-800 bg-zinc-900/50 hover:bg-zinc-800/30 active:bg-zinc-800/40"}`}>
-                      <div className="flex items-center justify-between mb-2 sm:mb-3">
-                        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-                          <span className="text-xs sm:text-sm font-bold text-white">{week.weekId}</span>
-                          <span className="text-[10px] sm:text-xs text-zinc-600">{formatDate(week.dates.start)} - {formatDate(week.dates.end)}</span>
-                          {week.weekId === currentWeekId && <span className="px-1.5 sm:px-2 py-0.5 bg-emerald-400/10 text-emerald-400 text-[10px] sm:text-xs font-bold rounded">NOW</span>}
-                        </div>
-                        <svg className={`w-4 h-4 sm:w-5 sm:h-5 text-zinc-500 transition-transform flex-shrink-0 ${selectedWeekHistory === week.weekId ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                        <div className="flex items-center gap-2 sm:gap-3">
-                          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-violet-500/20 text-violet-400 flex items-center justify-center text-[10px] sm:text-sm font-bold">D</div>
-                          <div>
-                            <div className="flex items-center gap-1 sm:gap-2">
-                              <span className="text-sm sm:text-lg font-bold text-white">{week.dagimPercent}%</span>
-                              <span className="text-[10px] sm:text-xs text-zinc-600">{week.dagimDone}/{week.dagimTotal}</span>
-                            </div>
-                            <div className="w-16 sm:w-24 h-1 sm:h-1.5 bg-zinc-800 rounded-full mt-1"><div className="h-full bg-violet-400 rounded-full" style={{ width: `${week.dagimPercent}%` }} /></div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 sm:gap-3">
-                          <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center text-[10px] sm:text-sm font-bold">Y</div>
-                          <div>
-                            <div className="flex items-center gap-1 sm:gap-2">
-                              <span className="text-sm sm:text-lg font-bold text-white">{week.yeabsiraPercent}%</span>
-                              <span className="text-[10px] sm:text-xs text-zinc-600">{week.yeabsiraDone}/{week.yeabsiraTotal}</span>
-                            </div>
-                            <div className="w-16 sm:w-24 h-1 sm:h-1.5 bg-zinc-800 rounded-full mt-1"><div className="h-full bg-orange-400 rounded-full" style={{ width: `${week.yeabsiraPercent}%` }} /></div>
-                          </div>
-                        </div>
-                      </div>
-                    </button>
-                    {selectedWeekHistory === week.weekId && (
-                      <div className="mt-1 sm:mt-2 ml-2 sm:ml-4 p-3 sm:p-4 bg-zinc-900/80 border border-zinc-800 rounded-xl space-y-2">
-                        {tasks.filter((t) => t.weekId === week.weekId).sort((a, b) => a.assignedTo.localeCompare(b.assignedTo)).map((t) => (
-                          <div key={t.id} className="flex items-center justify-between py-1">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-[8px] sm:text-[10px] font-bold flex-shrink-0 ${t.assignedTo === "Dagim" ? "bg-violet-500/20 text-violet-400" : "bg-orange-500/20 text-orange-400"}`}>{t.assignedTo[0]}</div>
-                              <span className={`text-xs sm:text-sm truncate ${t.status === "Done" ? "text-zinc-600 line-through" : "text-zinc-300"}`}>{t.description}</span>
-                            </div>
-                            <span className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded flex-shrink-0 ml-2 ${statusColor(t.status)}`}>{t.status}</span>
-=======
           </div>
         )}
 
@@ -2311,7 +1813,6 @@ export default function KawoApp() {
                               <span className={`text-xs font-medium truncate ${t.status === "Done" ? "text-zinc-400 line-through" : "text-zinc-700"}`}>{t.description}</span>
                             </div>
                             <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded border flex-shrink-0 ml-2 ${statusColor(t.status)}`}>{t.status}</span>
->>>>>>> 05c2699 (kawo 2.0@)
                           </div>
                         ))}
                       </div>
@@ -2322,26 +1823,6 @@ export default function KawoApp() {
             )}
 
             {weekHistory.length > 1 && (
-<<<<<<< HEAD
-              <div className="bg-zinc-900/50 border border-zinc-800 rounded-xl sm:rounded-2xl p-4 sm:p-6">
-                <h3 className="text-base sm:text-lg font-bold text-white mb-3 sm:mb-4">Trend</h3>
-                <div className="flex items-end gap-0.5 sm:gap-1 h-28 sm:h-40">
-                  {weekHistory.slice().reverse().map((week) => (
-                    <div key={week.weekId} className="flex-1 flex gap-px sm:gap-0.5 items-end h-full">
-                      <div className="flex-1 bg-violet-500/40 rounded-t-sm transition-all min-w-0" style={{ height: `${Math.max(week.dagimPercent, 3)}%` }} />
-                      <div className="flex-1 bg-orange-500/40 rounded-t-sm transition-all min-w-0" style={{ height: `${Math.max(week.yeabsiraPercent, 3)}%` }} />
-                    </div>
-                  ))}
-                </div>
-                <div className="flex justify-between mt-1 sm:mt-2">
-                  {weekHistory.slice().reverse().map((week) => (
-                    <span key={week.weekId} className="text-[8px] sm:text-[10px] text-zinc-600 flex-1 text-center">{week.weekId.split("-")[1]}</span>
-                  ))}
-                </div>
-                <div className="flex items-center gap-3 sm:gap-4 mt-2 sm:mt-3 justify-center">
-                  <div className="flex items-center gap-1"><div className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-violet-500/40 rounded-sm" /><span className="text-[10px] sm:text-xs text-zinc-500">Dagim</span></div>
-                  <div className="flex items-center gap-1"><div className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-orange-500/40 rounded-sm" /><span className="text-[10px] sm:text-xs text-zinc-500">Yeabsira</span></div>
-=======
               <div className="bg-white border border-zinc-200/80 rounded-3xl p-5 shadow-xs">
                 <h3 className="text-xs font-bold text-[#86868b] uppercase tracking-wider mb-4 border-b border-zinc-50 pb-2">Weekly Completion Trends</h3>
                 <div className="flex items-end gap-1 h-36 border-b border-zinc-100 pb-1">
@@ -2360,7 +1841,6 @@ export default function KawoApp() {
                 <div className="flex items-center gap-4 mt-3 justify-center">
                   <div className="flex items-center gap-1.5"><div className="w-3 h-3 bg-indigo-500/70 rounded-xs" /><span className="text-[10px] font-bold text-zinc-500">Dagim</span></div>
                   <div className="flex items-center gap-1.5"><div className="w-3 h-3 bg-orange-500/70 rounded-xs" /><span className="text-[10px] font-bold text-zinc-500">Yeabsira</span></div>
->>>>>>> 05c2699 (kawo 2.0@)
                 </div>
               </div>
             )}
@@ -2369,14 +1849,6 @@ export default function KawoApp() {
       </main>
 
       {/* ============ MOBILE BOTTOM NAV ============ */}
-<<<<<<< HEAD
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-zinc-950/95 backdrop-blur-md border-t border-zinc-800 z-40">
-        <div className="flex">
-          {([
-            { id: "dashboard" as const, label: "Tasks", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
-            { id: "progress" as const, label: "Progress", icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" },
-            { id: "history" as const, label: "History", icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
-=======
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-zinc-200 z-45 shadow-lg">
         <div className="flex justify-around py-2">
           {([
@@ -2384,37 +1856,17 @@ export default function KawoApp() {
             { id: "timecard" as const, label: "Time Card", icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
             { id: "progress" as const, label: "Analytics", icon: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" },
             { id: "history" as const, label: "Archives", icon: "M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" },
->>>>>>> 05c2699 (kawo 2.0@)
           ] as const).map((nav) => (
             <button
               key={nav.id}
               onClick={() => setCurrentPage(nav.id)}
-<<<<<<< HEAD
-              className={`flex-1 flex flex-col items-center gap-1 py-3 transition-colors ${
-                currentPage === nav.id ? "text-white" : "text-zinc-600"
-=======
               className={`flex-1 flex flex-col items-center gap-0.5 py-1.5 transition-colors ${
                 currentPage === nav.id ? "text-[#0071e3]" : "text-zinc-400"
->>>>>>> 05c2699 (kawo 2.0@)
               }`}
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={nav.icon} />
               </svg>
-<<<<<<< HEAD
-              <span className="text-[10px] font-medium">{nav.label}</span>
-            </button>
-          ))}
-        </div>
-        {/* Safe area for iphones */}
-        <div className="h-[env(safe-area-inset-bottom)]" />
-      </nav>
-
-      {/* Desktop footer */}
-      <footer className="hidden md:block border-t border-zinc-900 mt-16">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <p className="text-center text-xs text-zinc-700">KAWO — Built because you kept slacking. No more excuses.</p>
-=======
               <span className="text-[9px] font-bold">{nav.label}</span>
             </button>
           ))}
@@ -2427,7 +1879,6 @@ export default function KawoApp() {
       <footer className="hidden md:block border-t border-zinc-200 mt-16 py-6">
         <div className="max-w-7xl mx-auto px-6 text-center">
           <p className="text-xs text-zinc-400 font-semibold">KAWO — Track it. Do it. No excuses.</p>
->>>>>>> 05c2699 (kawo 2.0@)
         </div>
       </footer>
     </div>
